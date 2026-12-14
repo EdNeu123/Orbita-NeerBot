@@ -36,8 +36,6 @@ O **Órbita** roda no PC de quem hospeda a partida. Pelo navegador, você inicia
 
 ## 🚀 Primeira partida
 
-> [!WARNING]
-> O ZIP atual não inclui o instalador `Orbita-Setup.exe` sinalizado em 14/12/2026 por um alerta de gravidade alta do Microsoft Defender (`Program:Win32/Wacapew.C!ml`). Se você baixou a versão anterior, mantenha o bloqueio, não execute nem restaure o arquivo. Caso já tenha executado, faça uma verificação completa com o Defender atualizado. A causa está em análise.
 
 **Requisitos** · Windows 10 ou 11 de 64 bits, Steam e [Python 3.11 a 3.13](https://www.python.org/downloads/windows/). Marque **Add Python to PATH** ao instalar o Python.
 
