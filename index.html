@@ -1,0 +1,583 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Órbita · Central do servidor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080f20;color:#edf4ff;font:15px/1.5 "Segoe UI",sans-serif;--line:#273650;--dim:#a2b3ce;--mint:#5fe6cd}body>div:first-child{max-width:1530px;width:94%;margin:auto;padding:22px 0}header,nav,.row,.head,#people div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.head{justify-content:space-between}header{margin-bottom:22px}strong{font-size:23px;letter-spacing:3px;display:flex;align-items:center;gap:10px}small,p,label,footer{color:var(--dim)}small{font-size:14px}button,input,select{font:inherit;background:#182945;color:inherit;border:1px solid #354967;border-radius:10px;padding:9px 15px;cursor:pointer}button{font-weight:600;transition:.2s}button:hover:not(:disabled){background:#284671;border-color:#73b6ff}button:disabled,input:disabled{opacity:.5;cursor:default}button.primary,button.active,#start:not(:disabled){color:#062732;background:var(--mint);border-color:transparent}button.primary:hover:not(:disabled),button.active:hover{background:#96f5e2}nav button,.link{border:0;background:none;color:var(--dim)}.link{color:#87ccff;padding:4px 8px}h1,h2,p{margin:0}h1{font-size:clamp(26px,3vw,44px);letter-spacing:-1.3px;overflow-wrap:anywhere}h2{font-size:19px;letter-spacing:-.3px}section,article,.metric{border:1px solid var(--line);border-radius:18px;background:#101b31;padding:23px;min-width:0}section{position:relative;overflow:hidden;background:linear-gradient(105deg,#152c51,#242361 70%,#4b427a);padding:30px 34px;isolation:isolate}#art{position:absolute;right:0;bottom:0;height:100%;width:75%;z-index:-2}section:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#122747 12%,#142950ec 27%,transparent 66%);z-index:-1}#state{letter-spacing:1.8px;color:var(--mint);font-size:12px;font-weight:700}#address,.num,#log{font-variant-numeric:tabular-nums}#address{font-family:Consolas,monospace;color:#d5e8ff}#stop{color:#ffb2b9}section .row:last-child{margin-top:20px}aside,main,.lower{display:grid;gap:16px;margin:16px 0}aside{grid-template-columns:repeat(4,1fr)}.metric{text-align:left;position:relative;overflow:hidden;padding:18px 21px;font-weight:400}.metric.selected{border-color:var(--accent);background:#152441}.metric b{font-size:29px;display:block;margin-top:5px}.metric svg{position:absolute;bottom:17px;right:14px;width:39%;height:45px}.metric small{display:flex;align-items:center;gap:9px}.dot{display:inline-block;border-radius:50%;width:9px;height:9px;background:var(--accent)}main{grid-template-columns:minmax(0,1.85fr) minmax(365px,1fr)}.lower{grid-template-columns:1fr 1fr}#plot{height:235px;width:100%;display:block;margin-top:12px;touch-action:pan-y}.tools button, #people button{font-size:13px;padding:6px 10px}.tools{gap:5px}#summary{color:var(--dim);font-size:14px}#people{margin-top:12px;max-height:310px;overflow:auto}#people div{border-top:1px solid var(--line);padding:13px 0;gap:10px}#people span{flex:1;overflow-wrap:anywhere}#people i{display:grid;place-items:center;width:39px;height:39px;background:#1d4254;color:#87fff2;border-radius:13px;font-style:normal;font-weight:bold}#people div:nth-child(even) i{background:#352f60;color:#d1bcff}#people small{display:block;font-size:12px}#people button{margin-left:auto}#log{line-height:2;white-space:pre-line;font-size:14px;max-height:220px;overflow:auto}p{margin:12px 0}label{display:block;margin:16px 0}input:not([type=checkbox]),select{display:block;width:100%;margin-top:6px;cursor:auto;background:#0a1529;color:white}input[type=checkbox]{accent-color:var(--mint)}select{margin-bottom:12px}#tip{background:#432f21;padding:14px;border-radius:12px;margin-top:14px;color:#ffcf97}#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#e0f8ff;color:#10213b;padding:14px 23px;border-radius:12px;z-index:3}footer{font-size:13px;padding:8px 0}#hover{position:absolute;background:#233a5c;border:1px solid #486382;border-radius:8px;padding:6px 11px;pointer-events:none;font-size:13px}#chart{position:relative}#when{color:var(--mint)}[hidden]{display:none!important}@media(max-width:1000px){main{grid-template-columns:1fr}aside{grid-template-columns:repeat(2,1fr)}#art{opacity:.68}}@media(max-width:680px){.lower{grid-template-columns:1fr}header,nav{gap:5px}nav button,button{padding:8px 10px;font-size:14px}section,article,.metric{padding:16px}#art{opacity:.35;width:100%}.metric svg{display:none}.metric b{font-size:23px}aside{gap:9px}.row{gap:7px}#when{font-size:12px}}
+
+:root{color-scheme:dark}body{--chart:#a2b3ce;--grid:#283952;--surface:#101b31}
+body.light{color-scheme:light;background:#edf3fa;color:#152d50;--surface:white;--dim:#475f80;--line:#cedcec;--chart:#375277;--grid:#dbe5f2;--mint:#50daca}
+.light article,.light .metric{background:white;box-shadow:0 5px 18px #284b7409}
+.light button:not(section button):not(.active):not(.primary):not(.metric){background:#e6effc;color:#214780;border-color:#cfdff4}
+.light input:not([type=checkbox]),.light select{background:#f3f7fd;color:#143156;border-color:#c8d9ef}
+.light #when,.light .tag,.light a,.light summary{color:#076a65}
+.light #hover{background:white;border-color:#a3bbde}
+.light .metric.selected{border-color:var(--accent);background:#f5faff}
+section{color:white}section small{color:#c1d3f2}
+#cosmos{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+.light section:after{background:linear-gradient(90deg,#1c4275 3%,#234d7cc9 34%,transparent 70%)}
+.wide{grid-column:1/-1}
+.tag,.destination{background:#6995ff16;color:var(--mint);border-radius:10px;padding:7px 12px;font-size:13px}
+.destination{margin-top:16px;padding:15px;color:inherit;font-size:17px;overflow-wrap:anywhere}.destination small{display:block;margin-top:4px}
+hr{margin:22px 0;border:0;border-top:1px solid var(--line)}
+details{margin:14px 0;padding:11px 0}summary,a{color:#8bcbff;cursor:pointer}
+#discordError{color:#fa846f}.light #discordError{color:#992731}
+.box .lower{margin:0}.box .lower label{min-width:0;margin:0}
+.crew{display:grid;grid-template-columns:1fr 1fr 1.3fr auto;gap:16px;align-items:center;border-top:1px solid var(--line);padding:12px 0}
+.crew>*{min-width:0;overflow-wrap:anywhere}.crew small{display:block}
+progress{display:block;width:100%;height:6px;accent-color:#33bba4;margin-top:6px}
+#config input[type=checkbox]{width:17px;height:17px;vertical-align:middle;margin:0 8px 0 0}
+#config input:focus{outline:2px solid #51baba}#theme{padding:6px 12px}
+@media(max-width:750px){.crew{grid-template-columns:1fr 1fr}.box .lower{grid-template-columns:1fr}header nav{order:3;width:100%}#when{display:none}}
+#botHero{background:linear-gradient(95deg,#0b1536 14%,#101539e6 42%,#10153915 90%),url('Faixa.png') center 44%/cover;color:white;padding:28px;display:flex;flex-wrap:wrap;gap:22px;align-items:center}
+#botHero img{width:100px;height:100px;border-radius:50%;border:3px solid #71ecd9}
+#botHero h2{font-size:32px}
+#botHero small{color:#bae4ff}
+#botHero .tag{color:#9dffea;background:#123741}
+#botHero .row{flex-basis:100%}
+#neer .box label{margin:13px 0}
+#neer #boardLink{display:inline-block;margin-left:6px}
+#neer .tag{overflow-wrap:anywhere}
+@media(max-width:650px){#botHero{padding:16px}#botHero img{width:65px;height:65px}#botHero h2{font-size:24px}nav{flex-wrap:wrap}}
+#guide{max-width:1100px;margin:20px auto}#guide article{margin:14px 0}#guide a{overflow-wrap:anywhere}
+#guide li{padding:5px 0}#guide h2{margin:6px 0 10px}#guide h3{color:var(--dim);font-size:15px}
+#guide .cover{padding:36px 28px;background:linear-gradient(90deg,#0b1935 8%,#0b173cdb 46%,transparent),url(Faixa.png) center/cover;color:white}
+.cover p{max-width:510px;color:#e7edff}.cover small{color:#7df3d7}
+.static nav,.static section,.static #when,.static footer,.static #tip{display:none!important}
+#guide code{color:inherit;background:#829fff20;padding:2px 5px;border-radius:4px}
+#guide .row a{text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:9px}
+#guide article{scroll-margin-top:14px}nav{flex-wrap:wrap}
+#welcome{color:inherit;background:var(--surface);width:min(880px,95vw);max-width:96vw;max-height:95dvh;padding:clamp(12px,2vw,24px);border-radius:22px;border:1px solid var(--line);box-shadow:0 25px 120px #0009}
+#welcome::backdrop{background:#010817cc;backdrop-filter:blur(7px)}
+#welcome h2{font-size:clamp(18px,3vw,26px);margin:0}
+#welcome .head{margin:0}
+#welcome label{margin:0;cursor:pointer}
+#film{display:block;background:#040a19;width:100%;max-height:50dvh;aspect-ratio:16/9;border-radius:13px;object-fit:contain}
+#screen{position:relative;margin:14px 0}
+#watch{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;box-shadow:0 4px 25px #0009}
+#flight{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+#guide li{max-width:84ch;margin-bottom:5px}
+#guide details{padding:12px 0}
+#guide summary{cursor:pointer;font-weight:600}
+#guide li::marker{color:var(--dim);font-weight:bold}
+#vpnHelp{display:block;margin:8px 0}
+@media(max-height:480px){#film{max-height:35dvh}}
+.installApp{display:inline-block;padding:11px 16px;background:#5865f2;color:#fff!important;font-weight:600;text-decoration:none;border-radius:10px;max-width:100%;overflow-wrap:anywhere}
+.installApp:hover,.installApp:focus-visible{background:#424dc4}
+#pixBox{background:var(--surface);color:inherit;width:min(440px,94vw);max-height:94dvh;padding:22px;border:1px solid var(--line);border-radius:18px;text-align:center}
+#pixBox::backdrop{background:#010817cc}
+#pixBox .row{justify-content:center;gap:8px}
+#pixBox img{display:block;width:min(240px,100%,34vh);margin:15px auto}
+#pixBox input{font:13px monospace}
+#pixBox [aria-pressed=true]{background:#60e5cd;color:#092239;border-color:#60e5cd}
+</style>
+<div><header><strong><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="#61e5d2"/><ellipse cx="20" cy="20" rx="20" ry="6" transform="rotate(-32 20 20)" fill="none" stroke="#96acff" stroke-width="2.5"/><circle cx="32" cy="6" r="3" fill="white"/></svg>ÓRBITA</strong>
+<nav><button class="active" onclick="tab(0)">Visão geral</button><button onclick="tab(1)">Configurações</button><button onclick="tab(2)">Backups</button><button onclick="tab(3)">NeerBot</button><button onclick="tab(4)">Guia</button></nav><button id="theme" onclick="appearance(v('mode')==='dark'?'light':'dark')">☀ Claro</button><small id="when">Sincronizando…</small></header>
+<section><canvas id="flight" aria-hidden="true"></canvas><canvas id="cosmos" aria-hidden="true"></canvas><svg id="art" viewBox="0 0 960 270" preserveAspectRatio="xMaxYMid slice">
+<defs><linearGradient id="planet" x2=".25" y2="1"><stop stop-color="#a7fff7"/><stop offset=".41" stop-color="#46b5e9"/><stop offset="1" stop-color="#483794"/></linearGradient><linearGradient id="moon" x2=".6" y2="1"><stop stop-color="#ffde96"/><stop offset="1" stop-color="#ec688b"/></linearGradient><clipPath id="disk"><circle cx="681" cy="141" r="112"/></clipPath></defs>
+<g id="stars"></g><circle cx="460" cy="76" r="23" fill="url(#moon)"/>
+<g transform="rotate(-19 681 141)" fill="none" stroke="#86b4ff"><ellipse cx="681" cy="141" rx="245" ry="42" opacity=".5"/><ellipse cx="681" cy="141" rx="204" ry="33" stroke-width="10" opacity=".7"/></g>
+<circle cx="681" cy="141" r="112" fill="url(#planet)"/>
+<g clip-path="url(#disk)"><path fill="#4ed6ce" d="M554 66l92-35 43 25-52 17 19 34-41 7-40 54zM720 54l90 43-36 84-60-8-6-26-43-32 56-27z"/><path fill="#327eb9" d="M570 160l70-43 42 39-21 50 53 62-134-35zM706 148l51-40 59 70-58 47z"/><path fill="#483388" opacity=".46" d="M732 19Q800 192 566 195L700 300 843 165z"/></g>
+<g transform="rotate(-19 681 141)" fill="none"><path d="M477 141a204 33 0 0 0 408 0" stroke="#cdeaff" stroke-width="9"/><path d="M436 141a245 42 0 0 0 490 0" stroke="#99beff"/></g>
+<path fill="#514b98" d="M240 270l180-71 59 22 60-27 106 56 146-44 92-85 77 60v89z"/><path fill="#7369bb" d="M791 206l92-85-32 67-13-6zM420 199l-67 71 134-36z"/><path fill="#253063" d="M215 270l180-41 29-23 62 23 90 9 57 32 180-47 106-62 41 31v78z"/><path fill="#121e41" d="M290 270l98-23 100 23h165l150-27 44-29 17 7 96-41v90z"/></svg>
+<div id="state">CONECTANDO</div><h1 id="title">Meu servidor</h1><div class="row"><span id="address"></span><button class="link" onclick="copyIP()">Copiar IP</button><button class="link" disabled id="invite">Copiar convite</button><small id="protected"></small></div>
+<div class="row"><button id="start" disabled onclick="act('start')">▶ Iniciar</button><button id="restart" disabled onclick="ask('restart','Salvar e reiniciar? Todos os jogadores serão desconectados.')">↻ Reiniciar</button><button id="stop" disabled onclick="ask('stop','Salvar e encerrar a partida de todos?')">■ Parar</button><button onclick="act('backup')">＋ Criar backup</button></div></section>
+<div id="tip" hidden></div>
+<div id="overview"><aside id="metrics"></aside><main><article><div class="head"><h2 id="heading">Desempenho</h2><div class="row tools" id="ranges"></div></div><div id="chart"><canvas id="plot" aria-label="Histórico da métrica selecionada"></canvas><div id="hover" hidden></div></div><div class="head"><span id="summary"></span><button class="link" onclick="csv()">↓ Exportar CSV</button></div></article>
+<article><div class="head"><h2>Tripulação</h2><small id="vacant"></small></div><div id="people"></div></article></main>
+<div class="lower"><article><div class="head"><h2>Atividade recente</h2><button class="link" onclick="refresh()">↻ Atualizar</button></div><p id="log"></p></article>
+<article><h2>Estado do servidor</h2><p id="health"></p><p id="latest"></p><p id="services"></p><button onclick="tab(2)">Gerenciar backups</button></article></div></div><div class="lower" hidden id="config"><article><h2>Acesso ao mundo</h2><p id="editTip">Pare o servidor para editar estes campos.</p><label>Nome do servidor<input id="name" maxlength="40"></label><label>IPv4 público ou da VPN<input id="ip" autocomplete="off" placeholder="IPv4 sem porta"></label><button id="useVpn" disabled>Usar IP do Radmin</button> <a target="_blank" rel="noopener" href="https://www.radmin-vpn.com/br/">Baixar Radmin VPN ↗</a><small id="vpnHelp"></small><label>Máximo de jogadores<input id="limit" type="number" inputmode="numeric" min="1" max="8" step="1" required placeholder="1 a 8"></label><label>Nova senha<input id="pw" type="password" autocomplete="new-password" placeholder="Deixe em branco para manter a atual"></label><label><input id="remove" type="checkbox"> Remover senha e permitir entrada livre</label><p>O jogo guarda a senha no arquivo de configuração. Salvar ativa o console e mantém os intervalos de 5 min para salvar e 30 min para backup.</p><button id="save" onclick="act('config',settings())">Salvar configuração</button></article><article class="box"><div class="head"><h2>Servidor e automação</h2><span class="tag" id="autoState"></span></div>
+<p>Gerencie o Discord, a recuperação automática e as recompensas na central do NeerBot.</p><button onclick="tab(3)">Abrir NeerBot →</button><hr><h2>Experiência visual</h2><label>Aparência<select id="mode" onchange="appearance(this.value)"><option value="dark">Escura</option><option value="light">Clara</option></select></label>
+<label><input type="checkbox" id="motion" onchange="motionChange()"> Movimento 3D e paralaxe</label><small>Desative para economizar GPU durante a partida. Aparência e movimento são salvos neste navegador.</small>
+<label><input type="checkbox" id="extra"> Satélite 3D e estrelas cadentes</label><hr><div class="head"><h2>Monitoramento</h2><button class="link" onclick="csv()">Exportar CSV</button></div><p id="trackState"></p>
+<button onclick="tab(2)">Ver backups</button></article>
+</div><div class="lower" hidden id="neer">
+<article class="wide" id="botHero"><img src="NeerBot.png" alt="Gato astronauta"><div><small>ÓRBITA　 /　 CENTRAL DO DISCORD</small><h2 id="dest">NeerBot</h2><div id="verified"></div></div><span class="tag" id="connection">Verificando</span>
+<div class="row"><button id="verify" onclick="act('verify')">Verificar acesso</button><button id="testbot" onclick="ask('testbot','Enviar teste ao canal salvo?')">Testar bot</button><button id="botplayers" onclick="ask('botplayers','Publicar a lista de jogadores no canal?')">Quem está online</button><button id="boardnow" onclick="ask('boardnow','Atualizar o placar no Discord agora?')">Atualizar placar</button></div>
+<div class="row"><span id="botResult" role="status"></span><span id="discordError" role="alert"></span></div></article>
+<article class="box"><h2>NeerBot no Discord</h2>
+<p>Instale o aplicativo no seu servidor do Discord. Você escolhe a comunidade na tela de autorização.</p>
+<a class="installApp" href="https://discord.com/oauth2/authorize?client_id=1581780633758474444&amp;integration_type=0&amp;scope=bot%20applications.commands&amp;permissions=117760" target="_blank" rel="noopener noreferrer">Adicionar NeerBot ao servidor ↗</a> 
+<p>A instalação não conecta o Órbita automaticamente. O placar e os comandos dependem da configuração do responsável pelo bot.</p>
+<button onclick="tab(4);$('discord').scrollIntoView()">Ver instruções</button>
+<details id="ownBot"><summary>Avançado · conectar bot próprio</summary>
+<p>Esta versão conecta apenas um bot administrado por você. Mantenha as credenciais no seu computador.</p>
+<label>Nome da comunidade<input id="label" maxlength="80" placeholder="Chunk RP"></label>
+<div class="lower"><label>ID do servidor<input id="guild" inputmode="numeric"></label><label>ID do canal<input id="channel" inputmode="numeric"></label></div>
+<details><summary>Credenciais do bot</summary><label>Token do bot<input type="password" autocomplete="new-password" id="token"></label><label><input id="forget" type="checkbox"> Esquecer token salvo</label><small>Protegido pela sua conta do Windows. Deixe vazio para manter.</small></details>
+</details><hr><div class="head"><h2>Comandos no Discord</h2><span class="tag" id="gateway">Desativado</span></div>
+<label><input type="checkbox" id="interactive"> Ativar botões no placar e respostas privadas</label>
+<p>Salve e registre o comando uma vez. Use <b>/neerbot</b> no canal escolhido para consultar a tripulação, o ranking, suas horas, a meta e a ajuda.</p>
+<button disabled id="register" onclick="ask('register','Criar ou atualizar apenas /neerbot na comunidade configurada?')">Registrar /neerbot</button>
+<hr><h2>Recuperação do servidor</h2><label><input type="checkbox" id="auto"> Reiniciar após saída inesperada</label><small>Inclui encerramento pela Steam. Até 3 tentativas em 10 minutos.</small>
+</article>
+<article class="box"><h2>Publicações do NeerBot</h2><label><input id="logs" type="checkbox"> Eventos do servidor e backups</label>
+<label><input id="joins" type="checkbox"> Avisar quando alguém entra ou sai</label>
+<label><input id="memes" type="checkbox"> Anexar GIFs de meme aos avisos</label>
+<label><input id="live" type="checkbox"> Atualizar o mesmo placar a cada 15 minutos</label>
+<label><input id="ranking" type="checkbox"> Mostrar o top 5 de horas no placar</label>
+<label><input id="pin" type="checkbox"> Fixar automaticamente com o bot</label>
+<small id="pinStatus"></small> <a id="boardLink" hidden target="_blank" rel="noopener">Abrir placar no Discord ↗</a>
+<p>A fixação requer a permissão Fixar mensagens. Desmarcar a opção mantém a fixação existente.</p></article>
+<article class="box"><div class="head"><h2>Recompensa por tempo</h2><span class="tag" id="botState"></span></div>
+<label>Meta em horas<input id="hours" type="number" min="1" max="100000" step="1" value="50" required></label>
+<label>ID do cargo<input id="role" inputmode="numeric" placeholder="Cargo de veterano"></label><label><input id="grant" type="checkbox"> Conceder o cargo ao atingir a meta</label>
+<label><input type="checkbox" id="milestones"> Anunciar conquistas de cargo no canal</label><details><summary>Como configurar o cargo</summary><p>No <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">Portal do Discord</a>, crie um bot e instale-o no servidor com Gerenciar cargos. Coloque o cargo do bot acima do cargo de recompensa. Use um cargo sem poderes administrativos.</p><p>Ative o modo desenvolvedor do Discord para copiar os IDs. Salve as preferências e vincule cada jogador ao ID de usuário correto na tabela abaixo. Apenas membros vinculados recebem o cargo.</p></details>
+<small>O bot mantém os cargos concedidos mesmo se a meta mudar. </small></article>
+<article><h2>Próxima transmissão</h2><p id="nextBoard"></p><p>O bot edita o mesmo placar enquanto o painel estiver aberto. As entradas e saídas aparecem em mensagens separadas.</p><small id="versionNote">Salve as alterações antes de testar.</small><hr><button id="savePrefs" class="primary" onclick="savePrefs()">Salvar preferências</button></article>
+<article class="wide"><div class="head"><h2>Horas da tripulação</h2><button class="link" onclick="hoursCSV()">Exportar horas</button></div>
+<p>Tempo conectado neste servidor com o painel em execução. Inclui tempo ocioso. A contagem começa na primeira leitura e não usa o histórico da Steam.</p><div id="roster"></div></article></div><div id="backups" hidden style="margin:16px 0"><article><h2>Cópias dos mundos</h2><p>O painel copia a pasta dos mundos a cada 30 min com o servidor ativo. Restaure com o servidor parado.</p><select aria-label="Cópias disponíveis" id="copies"></select><br><button onclick="act('backup')">Criar cópia</button> <button id="testCopy" disabled onclick="act('testcopy',{copy:v('copies')})">Testar cópia</button> <button class="light" id="restore" onclick="ask('restore','Substituir todos os mundos? A pasta atual será preservada.',{copy:v('copies')})">Restaurar</button><p id="report" role="status"></p><small>O teste compara os arquivos em uma pasta temporária. Você pode continuar jogando. Só o jogo confirma se o mundo carrega.</small></article></div><div id="guide" hidden><article class="cover"><small>ÓRBITA　/　GUIA DE INSTALAÇÃO</small><h1>Da Steam ao Discord</h1><p>Hospede um mundo de ASTRONEER no Windows e conecte sua tripulação ao NeerBot. Só quem hospeda precisa instalar o painel. O bot é opcional.</p><button class="primary" onclick="openIntro()">▶ Assistir tutorial</button></article>
+<div class="row"><button onclick="openPix()">♡ Apoiar via Pix</button><a href="#setup">1 · Instalação</a><a href="#network">2 · Conexão</a><a href="#safety">Backups</a><a href="#discord">3 · Bot</a><a href="#directory">4 · Diretório</a><a href="#github">5 · GitHub</a></div>
+<article id="setup"><h2>01　Prepare o PC</h2><ol>
+<li>Extraia o ZIP inteiro para uma pasta gravável. Use Windows 10 ou 11 e <a href="https://www.python.org/downloads/windows/">Python 3.11 a 3.13</a> com “Add Python to PATH”. Verifique com <code>python --version</code>.</li>
+<li>Na Steam, abra Biblioteca → Ferramentas → ASTRONEER Dedicated Server (728470). Instale, inicie uma vez e feche o servidor após a criação dos arquivos. O pacote inclui o gerenciador e o bot. Os arquivos do jogo vêm da Steam.</li>
+<li>Abra <code>Instalar.cmd</code>. Ele cria um ambiente Python isolado e instala as dependências. A biblioteca Steam é detectada automaticamente. Se necessário, crie <code>servidor.txt</code> ao lado do painel com o caminho completo da pasta que contém AstroServer.exe.</li>
+<li>Nas próximas vezes use <code>Painel.cmd</code>. Mantenha o terminal aberto e acesse <a href="http://127.0.0.1:8788/">o painel local</a>. Abrir o HTML diretamente exibe apenas este guia.</li></ol></article>
+<article id="network"><h2>02　Jogue com amigos pelo Radmin VPN</h2>
+<p>Recomendado para uma partida privada no Windows. Convide apenas pessoas de confiança. Todos precisam do <a href="https://www.radmin-vpn.com/br/">Radmin VPN</a> aberto durante o jogo.</p>
+<ol><li><b>Quem hospeda</b> escolhe <b>Criar rede</b> no Radmin. Defina nome e senha e envie os dois em particular.</li>
+<li><b>Quem vai jogar</b> escolhe <b>Entrar em rede</b>, informa esses dados e clica em Entrar. Verifiquem se todos aparecem na mesma rede. <a href="https://www.radmin-vpn.com/br/help/">Ver instruções ilustradas</a>.</li>
+<li><b>No painel do anfitrião</b>, com o servidor parado, abra Configurações → Usar IP do Radmin. Confira o número com o endereço do seu PC no Radmin. Se necessário, digite o IPv4 sem a porta.</li>
+<li>Escolha o nome, de 1 a 8 vagas e a senha do jogo. Clique em <b>Salvar configuração</b> e depois em <b>Iniciar</b>. Mantenha o PC ligado e sem suspensão. Evite abrir outra instância pela Steam.</li>
+<li>Quando aparecer <b>Porta UDP ativa</b>, clique em <b>Copiar convite</b>. Envie a senha do jogo separadamente. No ASTRONEER, todos usam Lista de servidores → Adicione um servidor dedicado → <code>IP:8777</code> do anfitrião. Confirmem a entrada em Tripulação.</li></ol>
+<details><summary>O servidor aparece offline?</summary><p>Confira se o endereço é o do anfitrião, se o Radmin está conectado e se o servidor está em execução. Teste o ping no Radmin com o botão direito sobre o outro PC. Confira o firewall para o executável do servidor na rede usada. Porta ativa confirma apenas a escuta local.</p></details>
+<details><summary>Prefere jogar pela internet sem VPN?</summary><p>Use seu IPv4 público e encaminhe somente UDP 8777 para o PC. Mantenha o painel 8788 e o console 28777 restritos ao computador. <a href="https://astroneer.space/dedicatedserver/">Guia oficial do servidor</a>.</p></details></article>
+<article id="safety"><h2>Monitore e proteja a partida</h2><ol>
+<li>Em <b>Visão geral</b>, selecione CPU, memória, jogadores ou backups e escolha o período. Deixe a página aberta para acumular o histórico. Em Configurações, altere o tema, desligue efeitos ou exporte o CSV.</li>
+<li>O jogo salva a cada 5 minutos após a configuração. O painel em execução copia os mundos a cada 30 minutos com o servidor ativo. Antes de alterações, clique em <b>Criar cópia</b> e guarde também uma cópia da pasta Copias em outro disco.</li>
+<li>Em <b>Backups</b>, escolha a data e clique em <b>Testar cópia</b>. SHA-256 idêntico indica que os arquivos foram copiados integralmente no teste. Um mundo já danificado pode passar nessa comparação.</li>
+<li>Para voltar no tempo, avise os jogadores, clique em Parar e crie uma cópia atual. Selecione novamente a data desejada. <b>Restaurar substitui todos os mundos</b>. Confirme, inicie e confira o progresso no jogo.</li></ol></article>
+<article id="discord"><h2>03　NeerBot · opcional</h2>
+<p>Quem tem a permissão <b>Gerenciar servidor</b> pode adicionar o aplicativo à comunidade. Os jogadores não precisam criar um bot nem fornecer um token.</p>
+<a class="installApp" href="https://discord.com/oauth2/authorize?client_id=1581780633758474444&amp;integration_type=0&amp;scope=bot%20applications.commands&amp;permissions=117760" target="_blank" rel="noopener noreferrer">Adicionar NeerBot ao servidor ↗</a>
+<ol><li>Entre no Discord e escolha <b>Adicionar ao servidor</b> se essa opção aparecer. Selecione sua comunidade e clique em <b>Continuar</b>.</li>
+<li>Confira o nome NeerBot e as permissões de leitura e publicação. Clique em <b>Autorizar</b>. Se o servidor não aparecer, peça ao administrador para abrir o convite.</li>
+<li>No Discord, abra <b>Configurações do servidor → Integrações</b> e confira se o NeerBot aparece. Se o canal de avisos for privado, conceda acesso ao bot nesse canal.</li></ol>
+<p><b>Como funciona depois da instalação?</b> O aplicativo é instalado no servidor. Nesta versão, o responsável pelo bot ainda precisa conectar o painel a uma comunidade e configurar o canal onde o NeerBot publica e responde a <code>/neerbot</code>. Autorizar o app sozinho não ativa o placar.</p>
+<details><summary>Permissões opcionais para o administrador</summary><p>Para fixar o placar, permita <b>Fixar mensagens</b> no canal. Para recompensas, conceda <b>Gerenciar cargos</b> ao bot e coloque seu cargo acima do cargo de recompensa. O convite não pede essas permissões nem acesso de administrador.</p></details>
+<details><summary>Avançado · hospedar seu próprio bot nesta versão</summary><ol>
+<li>No <a href="https://discord.com/developers/applications">Developer Portal</a>, crie uma aplicação. Personalize o avatar e a faixa com os PNGs do pacote. Em Bot, gere um token apenas para esta instalação. Cole só no painel local. Nunca publique esse token.</li>
+<li>Em Installation → Guild Install, selecione bot e applications.commands. Convide pelo link de instalação. Libere ver canal, enviar mensagens, incorporar links, anexar arquivos e ler histórico. Para fixar ou dar recompensas, adicione Fixar mensagens ou Gerenciar cargos conforme necessário. Coloque o cargo do bot acima da recompensa. Evite Administrador.</li>
+<li>Ative o modo desenvolvedor do Discord e use o botão direito para copiar os IDs do servidor e do canal. Em NeerBot → Avançado, preencha os IDs e o token. Escolha as publicações, salve e verifique o acesso. Se o canal for privado, adicione o bot às permissões. Clique em Testar bot e confirme o envio. Ative o placar para atualizar a mesma mensagem a cada 15 minutos.</li>
+<li>Ative os botões, salve e clique em Registrar /neerbot. Deixe Interactions Endpoint URL vazio para receber eventos pelo Gateway. O app usa respostas privadas no canal configurado e dispensa acesso ao conteúdo das mensagens. O comando é local à comunidade. Desativar as interações interrompe as respostas, mas não remove o comando registrado.</li>
+<li>Para recompensas, defina uma meta e o ID de um cargo sem privilégios. Vincule os jogadores aos respectivos IDs de usuário após confirmar a identidade. O tempo inclui inatividade e só conta enquanto o painel coleta leituras.</li></ol></details></article>
+<article id="directory"><details><summary>04　Para desenvolvedores · publicar no Diretório</summary><p>Compartilhar a instalação própria pelo GitHub é diferente de operar um bot público. Esta versão atende uma comunidade por instalação. Antes de disponibilizar um único bot para outras comunidades, implemente isolamento por servidor, configuração por administradores e hospedagem contínua.</p>
+<ol><li>Prepare uma comunidade de suporte com o recurso Comunidade ativo. Revise e publique os termos e a política de privacidade em URLs públicas. Inclua as URLs, descrição, tag e link de instalação na aplicação.</li>
+<li>No Developer Portal, abra App Verification e cumpra os requisitos exibidos. A verificação pode envolver a equipe proprietária e validação de identidade. A aba Discovery aparece após a verificação.</li>
+<li>Em Discovery Settings, preencha a página do app, idiomas e servidor de suporte. Confira a prévia, resolva pendências em Discovery Status e clique em Enable Discovery quando estiver disponível.</li></ol>
+<a href="https://support-dev.discord.com/hc/en-us/articles/6378525413143-App-Directory-App-profile-pages">Requisitos oficiais do Diretório</a></details></article>
+<article id="github"><h2>05　Compartilhe o projeto</h2><p>Publique apenas a cópia limpa. No GitHub, crie um repositório vazio, escolha Add file → Upload files e envie o conteúdo extraído, incluindo .gitignore. Para o guia público, em Settings → Pages selecione a branch principal e a raiz. O Pages exibe o guia estático. Cada pessoa roda o painel no próprio Windows.</p><p>Não publique preferências, histórico de jogadores, saves, tokens, IDs reais ou pastas de backup. Revise os modelos de documentos antes de publicar. Projeto independente, sem afiliação com a System Era Softworks ou o Discord.</p></article></div><footer>Histórico local de até 24 h enquanto esta página estiver aberta. Mantenha o terminal do painel em execução para os backups automáticos. <button class="link" onclick="openPix()">♡ Apoiar via Pix</button></footer></div><div id="toast" hidden role="status"></div>
+<dialog id="pixBox" aria-labelledby="pixTitle">
+<div class="head"><h2 id="pixTitle">Apoie o Órbita</h2><button aria-label="Fechar doação" onclick="$('pixBox').close()">✕</button></div>
+<p>A contribuição é voluntária. Escolha o valor e use o aplicativo do seu banco.</p>
+<div class="row" id="values"><button class="primary" onclick="selectPix(20)" value="20">R$ 20</button><button class="primary" onclick="selectPix(50)" value="50">R$ 50</button><button class="primary" onclick="selectPix(100)" value="100">R$ 100</button></div>
+<img id="pixImage" alt="QR Code Pix">
+<div id="pixAmount" role="status"></div><small>Confira o recebedor Eduardo Jhonathan Passos Neumann antes de confirmar.</small>
+<label>Pix Copia e Cola<input id="pixCode" readonly onclick="this.select()"></label>
+<button class="primary" id="copyPix">Copiar código Pix</button><div id="pixFeedback" role="status"></div>
+</dialog>
+<dialog id="welcome" aria-labelledby="filmTitle">
+<div class="head"><div><small>ÓRBITA　 /　 PRIMEIROS PASSOS</small><h2 id="filmTitle">Do primeiro acesso à partida</h2></div><button onclick="finishIntro()" aria-label="Fechar tutorial">✕</button></div>
+<div id="screen"><video id="film" preload="none" controls playsinline poster="Faixa.png" aria-label="Tutorial narrado em português"></video><button class="primary" id="watch" autofocus>▶ Assistir tutorial</button></div>
+<select id="chapters" aria-label="Ir para capítulo" style="margin:0 0 14px"><option value="">Escolher capítulo · 4min22s</option><option value="0">0:00 · Boas-vindas</option><option value="20">0:20 · Instalação</option><option value="36">0:36 · Steam</option><option value="49">0:49 · Abrir o painel</option><option value="63">1:03 · Radmin VPN</option><option value="89">1:29 · Configurar o servidor</option><option value="102">1:42 · Convite e jogo</option><option value="113">1:53 · Monitoramento</option><option value="135">2:15 · Backups</option><option value="152">2:32 · Teste e restauração</option><option value="166">2:46 · NeerBot</option><option value="187">3:07 · Aplicativo do Discord</option><option value="195">3:15 · Placar e recompensas</option><option value="217">3:37 · Personalização</option><option value="235">3:55 · Encerramento</option></select><p id="filmError" hidden role="alert">Não foi possível reproduzir o vídeo. Confira se tutorial.mp4 está junto do index.html e reabra Painel.cmd. O guia escrito está disponível abaixo.</p>
+<div class="head"><label><input type="checkbox" id="dontShow"> Não ver mais</label><div class="row"><button id="skip" onclick="finishIntro()">Pular</button><button class="primary" id="readGuide" onclick="finishIntro(true)">Abrir guia escrito →</button></div></div>
+</dialog>
+<script>
+const $=id=>document.getElementById(id),v=id=>$(id).value,t=(id,s)=>$(id).textContent=s
+let first=true,busy=false,timer
+let samples=[],metric=0,period=15,key='',current={},points=[],fetching=false
+const labels=['CPU do servidor','Memória','Jogadores','Backups locais'],colors=['#61e5cf','#9e99ff','#65bcff','#ffbb7c'],units=['%',' MB','','']
+function tab(n){
+ ['overview','config','backups','neer','guide'].forEach((id,i)=>{$(id).hidden=n!==i;document.querySelectorAll('nav button')[i].classList.toggle('active',i===n)})
+ requestAnimationFrame(()=>{draw();window.renderScene?.()})
+}
+async function copyIP(){try{await navigator.clipboard.writeText($('address').textContent);toast('Endereço copiado')}catch{toast('Selecione o endereço e pressione Ctrl+C.')}}
+let seed=21
+function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
+$('stars').innerHTML=Array.from({length:135},()=>'<circle fill="white" cx="'+rnd()*960+'" cy="'+rnd()*270+'" opacity="'+(.25+.75*rnd())+'" r="'+(rnd()*1.35+.3)+'"/>').join('')
+labels.forEach((label,i)=>{
+ let b=document.createElement('button');b.className='metric';b.style.setProperty('--accent',colors[i]);b.onclick=()=>{metric=i;draw()}
+ b.innerHTML='<small><i class="dot"></i>'+label+'</small><b class="num" id="'+['cpu','ram','count','total'][i]+'">—</b><svg id="spark'+i+'" viewBox="0 0 110 45" aria-hidden="true"></svg>'
+ $('metrics').append(b)
+})
+;[5,15,60,1440].forEach((m,i)=>{let b=document.createElement('button');b.textContent=['5 min','15 min','1 h','24 h'][i];b.onclick=()=>{period=m;draw()};b.dataset.minutes=m;$('ranges').append(b)})
+const clock=ms=>new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
+function record(s){
+ current=s
+ const now=Date.now(),k='orbita.history.'+s.ip
+ if(key!==k){key=k;samples=[]}
+ try{let saved=JSON.parse(localStorage.getItem(k)||'[]');if(saved.length>0&&saved.at(-1)[0]>(samples.at(-1)?.[0]||0))samples=saved}catch{}
+ samples=samples.filter(r=>r[0]>=now-86400000)
+ if(!samples.length||now-samples.at(-1)[0]>=4000){
+ samples.push([now,s.cpu,s.ram,s.users?.length??(s.on?null:0),s.copies.length])
+ try{localStorage.setItem(key,JSON.stringify(samples))}catch{}
+ }
+ t('when','● Atualizado às '+clock(now));t('total',s.copies.length)
+ t('vacant',s.users?(s.limit-s.users.length)+' vagas livres':'')
+ t('health',(s.on?'Processo ativo':'Processo parado')+'  ·  UDP 8777 '+(s.udp?'ativa':'inativa')+'  ·  Console '+(s.users?'conectado':'indisponível'))
+ t('latest',s.copies.length?'Última cópia local em '+s.copies[0].replace(/(\d\d)-(\d\d)-(\d\d)$/,'$1:$2:$3'):'Nenhuma cópia local disponível')
+ t('services','Discord '+(s.community?.options?.bot?'configurado':'desconectado')+'  ·  Recuperação '+(s.auto?'ativa':'desativada')+'  ·  Salvamento a cada '+Number(s.save)/60+' min')
+ $('editTip').hidden=!s.on
+ draw()
+}
+function windowData(){return samples.filter(r=>r[0]>=Date.now()-period*60000)}
+function draw(){
+ if($('overview').hidden)return
+ const rows=windowData(),end=Date.now(),begin=Math.max(end-period*60000,Math.min(rows[0]?.[0]||end,end-30000))
+ document.querySelectorAll('#ranges button').forEach(b=>b.classList.toggle('active',Number(b.dataset.minutes)===period))
+ document.querySelectorAll('.metric').forEach((b,i)=>{
+ b.classList.toggle('selected',metric===i)
+ const data=rows.slice(-40),vals=data.map(r=>r[i+1]).filter(x=>x!=null),lo=Math.min(...vals),hi=Math.max(...vals)
+ let path='',last=0
+ data.forEach((r,j)=>{let v=r[i+1];if(v==null){last=0;return}
+ path+=(r[0]-last>16000?'M':'L')+(3+j*104/Math.max(1,data.length-1))+' '+(hi===lo?24:40-34*(v-lo)/(hi-lo));last=r[0]})
+ $('spark'+i).innerHTML=vals.length>1?'<path d="'+path+'" fill="none" stroke="'+colors[i]+'" stroke-width="2.3" stroke-linejoin="round"/>':''
+ })
+ const a=metric+1,unit=units[metric],color=colors[metric],vals=rows.map(r=>r[a]).filter(x=>x!=null)
+ t('heading',labels[metric]+' · histórico')
+ let canvas=$('plot'),w=canvas.clientWidth,h=canvas.clientHeight,dpr=devicePixelRatio||1
+ if(w<100)return
+ canvas.width=w*dpr;canvas.height=h*dpr
+ let c=canvas.getContext('2d');c.scale(dpr,dpr);c.font='12px Segoe UI';c.fillStyle=getComputedStyle(document.body).getPropertyValue('--chart')
+ const max=Math.max(...vals,0),top=metric===2?Math.max(current.limit||8,max):Math.max(4,Math.ceil(max*1.1/4)*4)
+ const left=49,right=w-12,floor=h-32
+ for(let i=0;i<=4;i++){let y=floor-(floor-14)*i/4;c.strokeStyle=getComputedStyle(document.body).getPropertyValue('--grid');c.beginPath();c.moveTo(left,y);c.lineTo(right,y);c.stroke();c.fillText(+(top*i/4).toFixed(2)+(metric===0?'%':''),1,y+4)}
+ for(let i=0;i<=2;i++){c.textAlign=['left','center','right'][i];c.fillText(i===2?'Agora':clock(begin+i*(end-begin)/2).slice(0,end-begin<120000?8:5),left+i*(right-left)/2,h-6)}
+ let gradient=c.createLinearGradient(0,10,0,floor);gradient.addColorStop(0,color+'66');gradient.addColorStop(1,color+'04')
+ points=[];let group=[]
+ function segment(){
+ if(!group.length)return
+ let first=group[0],last=group.at(-1)
+ c.beginPath();c.moveTo(first.x,first.y);for(let p of group)c.lineTo(p.x,p.y)
+ c.strokeStyle=color;c.lineWidth=2;c.stroke();c.lineTo(last.x,floor);c.lineTo(first.x,floor);c.closePath();c.fillStyle=gradient;c.fill()
+ c.beginPath();c.arc(last.x,last.y,3.5,0,Math.PI*2);c.fillStyle=color;c.fill();group=[]
+ }
+ for(let r of rows){
+ if(r[a]==null||r[0]-(group.at(-1)?.time||0)>16000)segment()
+ if(r[a]==null)continue
+ let p={x:left+(right-left)*(r[0]-begin)/(end-begin),y:floor-(floor-14)*r[a]/top,time:r[0],value:r[a]}
+ points.push(p);group.push(p)
+ }
+ segment()
+ if(vals.length<2){c.textAlign='center';c.fillStyle=getComputedStyle(document.body).getPropertyValue('--chart');c.fillText(vals.length?'Coletando amostras…':'Sem dados neste período',w/2,h/2)}
+ t('summary',vals.length?'Média '+ +(vals.reduce((x,y)=>x+y,0)/vals.length).toFixed(1)+unit+'   ·   Pico '+max+unit+'   ·   '+vals.length+' leituras':'Aguardando leitura')
+}
+$('plot').onpointermove=e=>{
+ if(!points.length)return
+ let p=points.reduce((a,b)=>Math.abs(e.offsetX-a.x)<Math.abs(e.offsetX-b.x)?a:b)
+ let box=$('hover');box.hidden=Math.abs(p.x-e.offsetX)>30
+ t('hover',clock(p.time)+' · '+p.value+units[metric]);box.style.left=Math.max(0,p.x-140)+'px';box.style.top=Math.max(0,p.y-38)+'px'
+}
+$('plot').onpointerleave=()=>$('hover').hidden=true
+function csv(){
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['data_utc;cpu_pct;ram_mb;jogadores;backups\n'+windowData().map(r=>[new Date(r[0]).toISOString(),...r.slice(1)].join(';')).join('\n')],{type:'text/csv'}))
+ a.download='orbita-'+period+'min.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+window.addEventListener('resize',draw)
+function toast(s){clearTimeout(timer);t('toast',s);$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,5500)}
+function ask(a,q,d){if(confirm(q))act(a,d)}
+const settings=()=>({ip:v('ip'),pw:v('pw'),name:v('name'),limit:v('limit'),remove:$('remove').checked})
+let original={}
+function dirty(){return v('ip')!==original.ip||v('pw')||$('remove').checked||v('limit')!==String(original.limit)||v('name')!==original.name}
+function resetFields(){ $('pw').value='';$('remove').checked=false;first=true }
+async function act(a,d={}){
+ if((a==='start'||a==='config')&&!$('limit').reportValidity())return
+ if(a==='start' && dirty()){
+   if(busy)return
+   busy=true
+   try{
+     const r=await (await fetch('/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'config',...settings()})})).json()
+     if(!r.msg){toast(r.error||'Configuração não salva.');return}
+     resetFields()
+   }catch{toast('Painel desconectado. Abra Painel.cmd.');return}finally{busy=false}
+ }
+ if(busy)return;busy=true;if(a==='testcopy')t('report','Comparando arquivos…');toast('Processando…')
+ try{let r=await (await fetch('/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a,...d})})).json()
+ if(a==='testcopy')t('report',r.msg||r.error);if(['register','testbot','botplayers','boardnow','verify'].includes(a))t('botResult',r.msg||r.error)
+ toast(r.msg||r.error);if(r.msg){if(a==='config')resetFields();if(a==='verify')initPrefs=true;if(a==='prefs'){initPrefs=true;$('token').value='';}}}
+ catch{if(a==='testcopy')t('report','Teste interrompido.');toast('Painel desconectado. Abra Painel.cmd.')}finally{busy=false;refresh()}}
+async function refresh(){
+ if(busy||fetching)return;fetching=true
+ try{let s=await (await fetch('/status')).json()
+ if(s.limit===undefined){t('tip','Feche a janela do painel e abra Painel.cmd novamente para carregar a atualização.');$('tip').hidden=false;$('save').disabled=$('start').disabled=true;return}
+ if(first){$('limit').value=s.limit;$('ip').value=s.ip;original={ip:s.ip,name:s.name||'Meu servidor',limit:s.limit};$('name').value=s.name||'Meu servidor';$('auto').checked=s.auto;first=false}
+ t('title',s.name||'Meu servidor');t('address',s.ip+':8777');t('state',s.udp?'●  PORTA UDP ATIVA':s.on?'◌  INICIANDO':'○  DESLIGADO')
+ t('count',(s.users?s.users.length:'—')+' / '+s.limit);t('cpu',s.cpu+'%');t('ram',s.ram+' MB');t('protected',s.pw?'Definida':'Sem senha')
+ $('save').disabled=s.on;$('start').disabled=s.on;$('restart').disabled=$('stop').disabled=!s.on||!s.users
+ for(const id of ['pw','name','remove','limit','ip']){
+   $(id).disabled=s.on||(id==='pw'&&$('remove').checked)
+   $(id).oninput=()=>{ $('pw').disabled=s.on||$('remove').checked;t('start',!s.on&&dirty()?'▶ Salvar e iniciar':'▶ Iniciar') }
+ }
+ $('pw').oninput()
+ let tip=s.duplicate?'Dois servidores ativos. Feche somente o Dedicated Server aberto pela Steam. Os controles ficam suspensos enquanto houver duplicidade.':s.on&&!s.users?'Console indisponível. Salve a partida e encerre o servidor pela Steam. Depois salve a configuração aqui e clique em Iniciar.':''
+ $('tip').hidden=!tip;t('tip',tip);t('log',s.events.join('\n')||'Nenhum evento recente.')
+ t('people',!s.users?'Lista indisponível até o console conectar.':s.users.length?'':'Ninguém conectado.')
+ for(let x of s.users||[]){let row=document.createElement('div');let icon=document.createElement('i'),n=document.createElement('span'),role=document.createElement('small');icon.textContent=x.playerName.slice(0,2).toUpperCase();n.textContent=x.playerName;role.textContent=({Owner:'Proprietário',Admin:'Administrador',Unlisted:'Jogador',Whitelisted:'Autorizado'})[x.playerCategory]||x.playerCategory;n.append(role);row.append(icon,n);if(x.playerCategory!=='Owner'){let b=document.createElement('button');b.textContent=x.playerCategory==='Admin'?'Remover admin':'Tornar admin';b.onclick=()=>ask('role',b.textContent+' — '+x.playerName+'?',{id:x.playerGuid});row.append(b)}$('people').append(row)}
+ let c=$('copies');if(c.dataset.list!==JSON.stringify(s.copies)){const chosen=c.value;c.dataset.list=JSON.stringify(s.copies);c.replaceChildren(...(s.copies.length?s.copies:['Nenhuma cópia disponível']).map(n=>new Option(n,n)));if(s.copies.includes(chosen))c.value=chosen}
+ $('testCopy').disabled=!s.copies.length
+ $('useVpn').disabled=s.on||!s.radmin
+ t('vpnHelp',s.radmin?'IPv4 detectado · '+s.radmin:'Para jogar com amigos, sugerimos o Radmin VPN. Se já estiver conectado, digite o IPv4 do aplicativo.')
+ $('useVpn').onclick=()=>{$('ip').value=s.radmin;$('ip').oninput();toast('Confira o endereço e salve a configuração.')}
+ $('invite').disabled=!s.ip
+ $('invite').onclick=async()=>{
+ const message='🚀 '+s.name+' · ASTRONEER'+(s.radmin===s.ip?' · Entre na nossa rede Radmin VPN.':'')+' Adicione um servidor dedicado em '+s.ip+':8777'+(s.pw?' · Peça a senha em particular.':'')
+ try{await navigator.clipboard.writeText(message);toast('Convite copiado sem senha.')}catch{prompt('Copie o convite',message)}
+ }
+ $('restore').disabled=s.on||!s.copies.length
+ record(s);discordUI(s)
+ }catch(e){console.error(e);t('state','PAINEL DESCONECTADO');t('when','Sem atualização');$('tip').hidden=false;t('tip','Dados desatualizados. Confira se Painel.cmd está aberto.');for(let id of ['start','stop','restart','save','restore'])$(id).disabled=true}finally{fetching=false}}
+let initPrefs=true,groupData=[],savedOpts={}
+const toggles=['interactive','milestones','auto','logs','joins','live','ranking','grant','forget','memes','pin']
+function savePrefs(){
+ if(!$('hours').reportValidity())return
+ if($('grant').checked&&!confirm('Autorizar o bot a conceder o cargo a todos os membros vinculados que alcançarem a meta?'))return
+ const d={}
+ for(const k of toggles)d[k]=$(k).checked
+ for(const k of ['label','channel','guild','role','hours','token'])d[k]=v(k)
+ act('prefs',d)
+}
+function niceTime(s){return Math.floor(s/3600)+'h '+String(Math.floor(s/60)%60).padStart(2,'0')+'min'}
+function discordUI(s){
+ let c=s.community
+ if(c?.options?.mode!=='bot'){
+ t('verified','Reabra Painel.cmd para ativar a versão NeerBot.')
+ for(const id of ['savePrefs','boardnow','testbot','botplayers','verify'])$(id).disabled=true
+ t('connection','Atualização pendente');return
+ }
+ const o=c.options;groupData=c.people;savedOpts=o
+ if(initPrefs){
+  for(const id of ['label','channel','guild','role'])$(id).value=o[id]||''
+  $('hours').value=o.hours||50
+  for(const id of toggles)$(id).checked=id==='auto'?s.auto:id==='logs'?o.logs!==false:!!o[id]
+  initPrefs=false
+ }
+ t('connection',o.bot&&o.identity?'✓ Perfil verificado':o.bot?'A verificar':'Modo local')
+ t('dest',o.nickname||'NeerBot')
+ t('verified',[o.label||s.name,o.channelName?'#'+o.channelName:'Canal pendente'].join('  ·  '))
+ t('nextBoard',!o.live?'Placar desativado':!s.on?'Servidor desligado':o.updated?'Atualização prevista às '+clock((o.updated+900)*1000):'Aguardando publicação')
+ t('gateway',o.gateway||'Desativado');$('register').disabled=!o.bot||!o.interactive
+ t('autoState',s.auto?'Recuperação ativa':'Manual')
+ t('botState',o.grant?'Automático':o.bot?'Bot salvo':'Opcional')
+ t('trackState',groupData.length+(groupData.length===1?' jogador registrado':' jogadores registrados')+' · '+niceTime(groupData.reduce((a,x)=>a+x.seconds,0))+' no total')
+ t('discordError',o.error||o.pinError||'')
+ t('pinStatus',!o.live?'Placar desativado':o.pinned?'📌 Placar fixado':o.pinned===false?'Fixação pendente':'Aguardando confirmação do Discord')
+ $('boardLink').hidden=!o.board
+ if(o.board)$('boardLink').href=o.board
+ $('token').placeholder=o.bot?'Salvo · deixe vazio para manter':'Token do bot do Discord'
+ $('verify').disabled=!o.bot;$('testbot').disabled=!o.bot;$('botplayers').disabled=!o.bot||!s.users;$('boardnow').disabled=!o.bot||!o.live||!s.users
+ const root=$('roster')
+ if(root.contains(document.activeElement)||[...root.querySelectorAll('input')].some(i=>i.value!==i.defaultValue))return
+ root.replaceChildren()
+ if(!groupData.length)t('roster','Aguardando a primeira conexão.')
+ for(const x of groupData){
+  let row=document.createElement('div');row.className='crew'
+  let player=document.createElement('div'),last=document.createElement('small')
+  player.textContent=x.name;last.textContent=x.online?'● Online':'Última vez '+new Date(x.last*1000).toLocaleString('pt-BR');player.append(last)
+  let time=document.createElement('div'),bar=document.createElement('progress')
+  let goal=o.hours||50;bar.max=goal*3600;bar.value=x.seconds
+  time.textContent=niceTime(x.seconds)+(x.awarded?' · Cargo concedido':x.seconds>=bar.max?' · Meta atingida':' / '+goal+'h');time.append(bar)
+  let id=document.createElement('input');id.placeholder='ID de usuário do Discord';id.defaultValue=x.member;id.inputMode='numeric';id.setAttribute('aria-label','Discord de '+x.name)
+  let b=document.createElement('button');b.textContent=x.member?'Atualizar':'Vincular'
+  b.onclick=()=>{let member=id.value.trim();if(!confirm(member?'Vincular '+x.name+' ao membro '+member+'? Confira o ID antes de conceder cargos.':'Remover o vínculo de '+x.name+'?'))return;id.value=id.defaultValue;act('link',{id:x.id,member})}
+  row.append(player,time,id,b);root.append(row)
+ }
+}
+function hoursCSV(){
+ let a=document.createElement('a')
+ let body=groupData.map(x=>'"'+x.name.replace(/^[=+@\-\s]+/,'').replaceAll('"','""')+'";'+x.seconds+';'+(x.online?'sim':'não')).join('\n')
+ a.href=URL.createObjectURL(new Blob(['\ufeffJogador;Segundos;Online\n'+body],{type:'text/csv'}));a.download='tripulacao.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+function appearance(value){
+ const light=value==='light'
+ document.body.classList.toggle('light',light)
+ $('mode').value=value;t('theme',light?'☾ Escuro':'☀ Claro')
+ localStorage.setItem('orbita.theme',value)
+ colors.splice(0,4,...(light?['#07887d','#7257ce','#2577c7','#b66312']:['#61e5cf','#9e99ff','#65bcff','#ffbb7c']))
+ draw();window.renderScene?.()
+}
+function motionChange(){localStorage.setItem('orbita.motion',$('motion').checked?'yes':'no');window.renderScene?.()}
+$('motion').checked=(localStorage.getItem('orbita.motion')|| (matchMedia('(prefers-reduced-motion: reduce)').matches?'no':'yes'))==='yes'
+appearance(localStorage.getItem('orbita.theme')||'dark')
+
+function cosmos(){
+const el=$('cosmos'),gl=el.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power',preserveDrawingBuffer:true})
+if(!gl)return
+const pg=gl.createProgram()
+function shader(k,code){const sh=gl.createShader(k);gl.shaderSource(sh,code);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));gl.attachShader(pg,sh)}
+shader(gl.VERTEX_SHADER,'attribute vec2 pos;void main(){gl_Position=vec4(pos,0.,1.);}')
+shader(gl.FRAGMENT_SHADER,`
+precision highp float;
+uniform vec2 res,mouse;
+uniform float sec,mode,page;
+float hash(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float noise(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}
+float clouds(vec2 p){return .53*noise(p)+.27*noise(p*2.1)+.14*noise(p*4.3)+.06*noise(p*9.);}
+mat2 rot(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
+void main(){
+ vec2 uv=gl_FragCoord.xy/res;
+ vec2 p=(uv-vec2(.756,.44))*vec2(res.x/res.y,1.)+mouse*.04;
+ float t=sec*.065;
+ vec3 tint=mix(vec3(.11,.72,.95),vec3(.74,.39,1.),smoothstep(0.,1.,page));
+ tint=mix(tint,vec3(1.,.53,.25),smoothstep(1.,2.,page));
+ vec3 col=mix(vec3(.022,.043,.13),vec3(.12,.26,.49),mode);
+ vec2 sky=p+mouse*.042;
+ float mist=clouds(sky*2.4+vec2(t*.1,0.));
+ col+=tint*.6*mist*mist+vec3(.3,.12,.35)*exp(-abs(sky.y+sky.x*.24+.3)*4.)*mist;
+ for(int i=0;i<2;i++){
+  vec2 st=sky*(i==0?51.:21.)+float(i)*17.+t*.18;
+  float id=hash(floor(st));float dist=length(fract(st)-.5);
+  if(id>.84)col+=vec3(.75,.91,1.)*(.78+.21*sin(sec+id*171.))*(1.-smoothstep(.0,i==0?.115:.073,dist));
+ }
+ vec2 moon=p+vec2(1.03+.065*sin(t),-.22+.095*cos(t))+mouse*.05;
+ float mr=length(moon)/.098;
+ col+=vec3(.9,.45,.14)*.16*exp(-max(0.,mr-1.)*2.);
+ if(mr<1.)col=mix(vec3(.29,.09,.24),vec3(1.,.84,.52),clamp(.42+dot(vec3(moon/.098,sqrt(1.-mr*mr)),vec3(-.56,.66,.2)),0.,1.));
+ vec2 q=rot(.28+.09*sin(t*.42)+.09*page)*p/.439;
+ float r=length(q);
+ vec3 light=normalize(vec3(-.76,.56,.23));
+ col+=tint*.5*exp(-abs(r-1.)*8.);
+ vec3 n=vec3(q,sqrt(max(0.,1.-r*r)));
+ if(r<=1.){
+  float diff=dot(n,light);
+  vec2 coord=vec2(atan(n.x,n.z)+t*.43,n.y*2.6);
+  float f=clouds(coord*2.6);float bands=clouds(vec2(coord.x*2.,coord.y*13.+f*5.));
+  vec3 surface=mix(tint*.45,tint*1.16,smoothstep(.15,.73,bands));
+  surface=mix(surface,vec3(.88,.97,1.),smoothstep(.58,.83,bands)*.83);
+  surface*=.15+1.03*max(diff,0.);
+  float rim=pow(1.-n.z,3.);
+  col=surface+vec3(.025,.045,.12)+mix(tint,vec3(.86,.99,1.),max(diff,0.))*rim*(.52+max(diff,0.));
+  col+=tint*.08*pow(1.-max(0.,diff),2.);
+ }
+ float tilt=.205+.045*cos(t);
+ float radius=length(vec2(q.x,q.y/tilt));
+ if(radius>1.21&&radius<2.32&&(r>1.||q.y<0.)){
+  float alpha=.17+.42*noise(vec2(radius*98.,3.))+.21*sin(radius*39.);
+  alpha*=smoothstep(1.21,1.42,radius)*(1.-smoothstep(2.14,2.32,radius));
+  if(abs(radius-1.91)<.04||abs(radius-1.48)<.012)alpha*=.08;
+  vec3 ring=mix(tint,vec3(1.,.94,.83),.64);
+  col=mix(col,ring,alpha*(q.x>.5&&q.y>0.?.32:1.));
+ }
+ gl_FragColor=vec4(col,1.);
+}`)
+gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))return
+gl.useProgram(pg);let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
+let attr=gl.getAttribLocation(pg,'pos');gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,2,gl.FLOAT,false,0,0)
+let [res,mouse,sec,mode,page]=['res','mouse','sec','mode','page'].map(k=>gl.getUniformLocation(pg,k))
+let x=0,y=0,last=0,tabIndex=0
+document.addEventListener('pointermove',e=>{x=e.clientX/innerWidth-.5;y=e.clientY/innerHeight-.5})
+function render(){
+ const moving=$('motion').checked
+ let w=Math.min(1750,el.clientWidth),h=el.clientHeight
+ if(!w||!h)return
+ if(el.width!==w||el.height!==h){el.width=w;el.height=h;gl.viewport(0,0,w,h)}
+ let target=[...document.querySelectorAll('nav button')].findIndex(b=>b.classList.contains('active'))
+ tabIndex=moving?tabIndex+(target-tabIndex)*.16:target
+ gl.uniform2f(res,w,h);gl.uniform2f(mouse,moving?x:0,moving?y:0);gl.uniform1f(sec,moving?performance.now()/1000:0)
+ gl.uniform1f(mode,document.body.classList.contains('light')?1:0);gl.uniform1f(page,tabIndex)
+ gl.drawArrays(gl.TRIANGLES,0,3);$('art').style.display='none'
+}
+window.renderScene=render;render()
+el.addEventListener('webglcontextlost',()=>{$('art').style.display='';el.hidden=true})
+new ResizeObserver(render).observe(el)
+setInterval(()=>{if(!$('welcome').open&&$('motion').checked&&!document.hidden&&el.getBoundingClientRect().bottom>0)render()},66)
+}
+const pixCodes={"20": "00020126330014br.gov.bcb.pix011110981930913520400005303986540520.005802BR5919EDUARDO J P NEUMANN6009JOINVILLE62070503***63046CE7", "50": "00020126330014br.gov.bcb.pix011110981930913520400005303986540550.005802BR5919EDUARDO J P NEUMANN6009JOINVILLE62070503***63041FD2", "100": "00020126330014br.gov.bcb.pix0111109819309135204000053039865406100.005802BR5919EDUARDO J P NEUMANN6009JOINVILLE62070503***63047A1F"}
+function selectPix(amount){
+ for(const b of $('values').children)b.setAttribute('aria-pressed',String(Number(b.value)===amount))
+ const img=$('pixImage')
+ img.hidden=true
+ img.onload=()=>{img.hidden=false}
+ img.src='docs/pix-'+amount+'.png'
+ img.alt='QR Code Pix de R$ '+amount
+ $('pixCode').value=pixCodes[amount]
+ t('pixAmount','Doação de R$ '+amount+',00')
+ t('pixFeedback','')
+}
+function openPix(){selectPix(20);$('pixBox').showModal()}
+$('copyPix').onclick=async()=>{
+ try{await navigator.clipboard.writeText(v('pixCode'));t('pixFeedback','Código copiado.')}
+ catch{$('pixCode').select();t('pixFeedback','Pressione Ctrl+C para copiar.')}
+}
+function openIntro(){
+ const film=$('film')
+ if(!film.getAttribute('src'))film.src='tutorial.mp4'
+ $('welcome').showModal()
+}
+function finishIntro(read=false){
+ $('welcome').close()
+ if(read){tab(4);$('guide').scrollIntoView()}
+}
+$('dontShow').checked=localStorage.getItem('orbita.skipIntro')==='yes'
+$('dontShow').onchange=()=>localStorage.setItem('orbita.skipIntro',$('dontShow').checked?'yes':'no')
+$('welcome').onclose=()=>$('film').pause()
+$('chapters').onchange=()=>{
+ if(v('chapters')==='')return
+ $('film').currentTime=Number(v('chapters'))
+ $('watch').click()
+ $('chapters').value=''
+}
+$('watch').onclick=()=>$('film').play().catch(()=>{$('filmError').hidden=false})
+$('film').onplay=()=>{$('watch').hidden=true;$('filmError').hidden=true}
+$('film').onended=()=>$('watch').hidden=false
+$('film').onerror=()=>{$('filmError').hidden=false;$('watch').hidden=true}
+$('extra').checked=localStorage.getItem('orbita.extra')!=='no'
+$('extra').onchange=()=>localStorage.setItem('orbita.extra',$('extra').checked?'yes':'no')
+// Modelo local em perspectiva, com faces ordenadas por profundidade.
+function satellite(){
+ const canvas=$('flight'),ctx=canvas.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ const parts=[]
+ function box(x,y,z,w,h,d,palette){
+   const corners=Array.from({length:8},(_,i)=>[x+(i&1?w:-w),y+(i&2?h:-h),z+(i&4?d:-d)])
+   ;[[0,1,3,2],[4,5,7,6],[0,2,6,4],[1,3,7,5],[0,4,5,1],[2,6,7,3]].forEach((face,j)=>parts.push([face.map(i=>corners[i]),palette[j>>1]]))
+ }
+ box(0,0,0,23,1,1,['#becaf0','#8fa1dd','#57658d'])
+ for(const side of [-1,1])for(let i=0;i<4;i++)for(let j=-1;j<=1;j++)
+   box(side*(17+i*6),j*5,0,2.8,2.3,.65,['#3870d6','#a6ecff','#25367b'])
+ box(0,0,0,10,9,8,['#e2efff','#849aca','#495796'])
+ box(0,0,8,7,6,1,['#ffba52','#ffc97e','#be6b45'])
+ box(0,-13,0,1,5,1,['#fff','#c1e8ff','#ccc'])
+ box(0,-18,0,2,2,2,['#aaffee','#77eaff','#82fff7'])
+ setInterval(()=>{
+   const r=canvas.getBoundingClientRect()
+   if(document.hidden||r.bottom<0||!r.width||$('welcome').open)return
+   if(!$('motion').checked||!$('extra').checked||reduce.matches){if(canvas.width!==1)canvas.width=1;return}
+   const w=r.width,h=r.height,k=Math.min(devicePixelRatio,1.5)
+   if(canvas.width!==Math.round(w*k)||canvas.height!==Math.round(h*k)){canvas.width=Math.round(w*k);canvas.height=Math.round(h*k)}
+   ctx.setTransform(k,0,0,k,0,0);ctx.clearRect(0,0,w,h)
+   const time=performance.now()/1000,phase=time*.17+.65,a=.42*Math.sin(time*.52),b=-.32+.15*Math.cos(time*.32)
+   const trail=(time%11)/1.6
+   if(trail<1){
+     ctx.save();ctx.translate(w*(.94-trail*.4),h*trail*.65);ctx.rotate(-.28)
+     const g=ctx.createLinearGradient(0,0,125,0);g.addColorStop(0,'#edffff');g.addColorStop(1,'#9bbcff00')
+     ctx.fillStyle=g;ctx.globalAlpha=Math.sin(trail*Math.PI);ctx.fillRect(0,0,125,1.6);ctx.restore()
+   }
+   ctx.globalAlpha=Math.max(0,Math.min(1,1+Math.sin(phase)*2))
+   ctx.translate(w*(.77+.16*Math.cos(phase)),h*(.41-.21*Math.cos(phase)+.13*Math.sin(phase)))
+   ctx.rotate(b)
+   const depth=120*Math.sin(phase)
+   function project([x,y,z]){
+     const X=x*Math.cos(a)-z*Math.sin(a),Z=x*Math.sin(a)+z*Math.cos(a),D=Z*.86+y*.51
+     const scale=Math.min(1,w/960)*345/(460-depth-D)
+     return [X*scale,(y*.86-Z*.51)*scale,D]
+   }
+   const faces=parts.map(([points,color])=>{const vs=points.map(project);return [vs,color,vs.reduce((z,p)=>z+p[2],0)]})
+   ctx.lineWidth=.55;ctx.strokeStyle='#b6e7ff95'
+   for(const [vs,color] of faces.sort((a,b)=>a[2]-b[2])){
+     ctx.fillStyle=color;ctx.beginPath();for(const [x,y] of vs)ctx.lineTo(x,y);ctx.closePath();ctx.fill();ctx.stroke()
+   }
+   const [x,y]=project([0,-18,0]),light=ctx.createRadialGradient(x,y,0,x,y,11+6*Math.sin(time*4))
+   light.addColorStop(0,'white');light.addColorStop(.2,'#76fffb');light.addColorStop(1,'#58eaff00')
+   ctx.fillStyle=light;ctx.fillRect(x-18,y-18,36,36);ctx.globalAlpha=1
+ },50)
+}
+satellite()
+try{cosmos()}catch(e){console.warn(e);$('cosmos').hidden=true}
+if(location.origin==='http://127.0.0.1:8788'||(location.hostname==='127.0.0.1'&&location.port==='18788'&&location.protocol==='http:')){
+ if(!$('dontShow').checked)openIntro()
+ refresh();setInterval(refresh,5000)
+}else{
+ document.body.classList.add('static');tab(4)
+ if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()
+}
+</script></html>
