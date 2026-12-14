@@ -13,10 +13,12 @@
 [![WebGL](https://img.shields.io/badge/WebGL-3D-7646BD?style=flat&logo=webgl&logoColor=white)](https://www.khronos.org/webgl/)
 [![Licença MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-20B69E?style=flat)](LICENSE)
 
-[![Baixar código-fonte](https://img.shields.io/badge/C%C3%B3digo_fonte-ZIP-087F71?style=for-the-badge)](https://github.com/EdNeu123/Orbita-NeerBot/archive/refs/heads/main.zip)
+[![Baixar Órbita em ZIP](https://img.shields.io/badge/Baixar_Orbita-ZIP-087F71?style=for-the-badge)](https://github.com/EdNeu123/Orbita-NeerBot/archive/refs/heads/main.zip)
 [![Assistir ao tutorial](https://img.shields.io/badge/Tutorial-4min22s-244875?style=for-the-badge&logo=youtube&logoColor=white)](./tutorial.mp4?raw=true)
 [![Adicionar NeerBot](https://img.shields.io/badge/Adicionar_NeerBot-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.com/oauth2/authorize?client_id=1581780633758474444&integration_type=0&scope=bot%20applications.commands&permissions=117760)
 [![Apoiar com Pix](https://img.shields.io/badge/Apoiar_com_Pix-164C50?style=for-the-badge&logo=pix&logoColor=48E5C2)](#apoie-o-projeto)
+
+[Download e Code signing policy](docs/download.md) · [Privacidade](docs/privacidade.md)
 
 [Instalação](#instalacao) · [Jogar com amigos](#amigos) · [Backups](#backups) · [Discord](#discord) · [Dúvidas](#duvidas)
 
@@ -35,7 +37,7 @@ O **Órbita** roda no PC de quem hospeda a partida. Pelo navegador, você inicia
 ## 🚀 Primeira partida
 
 > [!WARNING]
-> Em 14/12/2026 retiramos o instalador `Orbita-Setup.exe` após um alerta de gravidade alta do Microsoft Defender (`Program:Win32/Wacapew.C!ml`). Se você baixou a versão anterior, mantenha o bloqueio, não execute nem restaure o arquivo. Caso já tenha executado, faça uma verificação completa com o Defender atualizado. A causa está em análise.
+> O ZIP atual não inclui o instalador `Orbita-Setup.exe` sinalizado em 14/12/2026 por um alerta de gravidade alta do Microsoft Defender (`Program:Win32/Wacapew.C!ml`). Se você baixou a versão anterior, mantenha o bloqueio, não execute nem restaure o arquivo. Caso já tenha executado, faça uma verificação completa com o Defender atualizado. A causa está em análise.
 
 **Requisitos** · Windows 10 ou 11 de 64 bits, Steam e [Python 3.11 a 3.13](https://www.python.org/downloads/windows/). Marque **Add Python to PATH** ao instalar o Python.
 

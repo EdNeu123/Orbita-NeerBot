@@ -1,0 +1,39 @@
+name: Orbita source ZIP
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate sources and create ZIP
+        run: |
+          python3 -m py_compile *.py
+          git archive --prefix=Orbita-NeerBot-main/ --format=zip -o Orbita-NeerBot.zip HEAD
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import PurePosixPath
+          with zipfile.ZipFile('Orbita-NeerBot.zip') as z:
+              assert z.testzip() is None
+              paths = {PurePosixPath(f.filename) for f in z.infolist() if not f.is_dir()}
+              required = {'README.md', 'index.html', 'painel.py', 'Instalar.cmd', 'Painel.cmd', 'requirements.txt', 'tutorial.mp4', 'docs/download.md', 'docs/privacidade.md'}
+              assert required <= {str(p.relative_to('Orbita-NeerBot-main')) for p in paths}
+              for p in paths:
+                  assert p.suffix.lower() not in {'.exe', '.msi', '.dll', '.pyd', '.zip', '.json', '.savegame', '.env', '.pfx'}
+                  assert not set(p.parts) & {'Copias', 'runtime', '.venv'}
+          PY
+          sha256sum Orbita-NeerBot.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Orbita-source
+          path: Orbita-NeerBot.zip
+          compression-level: 0
+          retention-days: 14
