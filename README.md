@@ -13,7 +13,7 @@
 [![WebGL](https://img.shields.io/badge/WebGL-3D-7646BD?style=flat&logo=webgl&logoColor=white)](https://www.khronos.org/webgl/)
 [![Licença MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-20B69E?style=flat)](LICENSE)
 
-[![Baixar instalador para Windows](https://img.shields.io/badge/Baixar_para_Windows-.EXE-087F71?style=for-the-badge)](./Orbita-Setup.exe?raw=true)
+[![Baixar código-fonte](https://img.shields.io/badge/C%C3%B3digo_fonte-ZIP-087F71?style=for-the-badge)](https://github.com/EdNeu123/Orbita-NeerBot/archive/refs/heads/main.zip)
 [![Assistir ao tutorial](https://img.shields.io/badge/Tutorial-4min22s-244875?style=for-the-badge&logo=youtube&logoColor=white)](./tutorial.mp4?raw=true)
 [![Adicionar NeerBot](https://img.shields.io/badge/Adicionar_NeerBot-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.com/oauth2/authorize?client_id=1581780633758474444&integration_type=0&scope=bot%20applications.commands&permissions=117760)
 [![Apoiar com Pix](https://img.shields.io/badge/Apoiar_com_Pix-164C50?style=for-the-badge&logo=pix&logoColor=48E5C2)](#apoie-o-projeto)
@@ -34,11 +34,14 @@ O **Órbita** roda no PC de quem hospeda a partida. Pelo navegador, você inicia
 
 ## 🚀 Primeira partida
 
-**Você vai precisar de um PC com Windows 10 ou 11 de 64 bits e da Steam.** O instalador inclui o Python, as bibliotecas e o tutorial. [Conferir SHA-256 do instalador](Orbita-Setup.sha256). Os arquivos do jogo vêm da Steam.
+> [!WARNING]
+> Em 14/12/2026 retiramos o instalador `Orbita-Setup.exe` após um alerta de gravidade alta do Microsoft Defender (`Program:Win32/Wacapew.C!ml`). Se você baixou a versão anterior, mantenha o bloqueio, não execute nem restaure o arquivo. Caso já tenha executado, faça uma verificação completa com o Defender atualizado. A causa está em análise.
+
+**Requisitos** · Windows 10 ou 11 de 64 bits, Steam e [Python 3.11 a 3.13](https://www.python.org/downloads/windows/). Marque **Add Python to PATH** ao instalar o Python.
 
 1. **Prepare o servidor.** Na biblioteca da Steam, habilite o filtro **Ferramentas**. Instale **ASTRONEER Dedicated Server**, execute uma vez e feche depois que os arquivos forem criados.
-2. **[Baixe o instalador](./Orbita-Setup.exe?raw=true)**, abra `Orbita-Setup.exe` e escolha uma pasta nova. Se já tiver o ZIP do projeto, extraia tudo e abra o mesmo arquivo.
-3. **Abra o Órbita** pelo atalho da área de trabalho. Na primeira visita, escolha assistir ao tutorial, ler o guia ou pular. O painel abre em [127.0.0.1:8788](http://127.0.0.1:8788/).
+2. **[Baixe o código-fonte em ZIP](https://github.com/EdNeu123/Orbita-NeerBot/archive/refs/heads/main.zip)** e extraia tudo em uma pasta nova. Abra `index.html` para consultar o guia. O pacote atual não inclui o instalador executável.
+3. **Abra o painel.** Execute `Instalar.cmd` para criar o ambiente Python e baixar as dependências. Nos próximos acessos use `Painel.cmd`. O painel abre em [127.0.0.1:8788](http://127.0.0.1:8788/).
 4. **Configure a partida.** Com o servidor parado, escolha o endereço de rede, o nome, de 1 a 8 vagas e uma senha opcional. Clique em **Salvar configuração** e depois em **Iniciar**.
 
 > [!TIP]
